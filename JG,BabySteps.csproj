@@ -22,6 +22,9 @@
       <Private>false</Private>
     </Reference>
   </ItemGroup>
+  <ItemGroup>
+    <Folder Include="Assets\" />
+  </ItemGroup>
 
   <Target Name="CheckGameDir" BeforeTargets="ResolveAssemblyReferences" Condition="!Exists('$(ManagedDir)\Assembly-CSharp.dll')">
     <Error Text="Game assemblies not found in $(ManagedDir). Pass -p:GameDir=&quot;...\Citystate Metropolis&quot;." />

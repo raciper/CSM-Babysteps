@@ -1,17 +1,15 @@
 using System;
-using System.Collections.Generic;
-using System.IO;
 using HarmonyLib;
 using UnityEngine;
 
-// A namespace of your own: the game's types are global (Utils, Settings...), and a type of yours with the same name
-// would be confused with the game's in error reports.
+// Changes tax increase and decrease amounts to allow smaller gradiations of taxes.
+// versions
+//    v0.1   changes default step to 0.1 from default 1 to allow
+//    v0.2   holding shift while moves to next light lower full percent
 
 namespace JG.BabySteps
 {
-    // Changes tax increase and decrease amounts to allow smaller gradiations of taxes.
-    // vesion 0.1,   changes default step to 0.1 from default 1 to allow
-    // Build: dotnet build (see README.md), then copy the DLL into a mod folder.
+    // Instance of Mod and Patch on Load    
     public class BabyStepsMod: SGCodeMod
     {
         public static BabyStepsMod Instance;
@@ -23,6 +21,7 @@ namespace JG.BabySteps
         }
     }
 
+    // Patches for Mod
     [HarmonyPatch]
     static class TaxPatches
     {

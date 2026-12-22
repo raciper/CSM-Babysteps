@@ -1,0 +1,43 @@
+[h1]BabySteps - Precision Tax Controls[/h1]
+
+Citystate: Metropolis normally adjusts tax rates in whole percentage increments.
+
+BabySteps provides finer control without changing the game's underlying economic calculations.
+
+[h2]Controls[/h2]
+
+[b]Normal Click:[/b] Increase or decrease taxes by 0.1%.
+[b]Shift + Click:[/b] Increase or decrease taxes by 1%.
+
+[h2]Features[/h2]
+
+[list]
+[*] Fractional tax adjustments
+[*] Shift-click for faster adjustments
+[*] Uses the game's existing tax system
+[*] No custom save data
+[*] Safe to remove without invalidating saves
+[/list]
+
+[h2]Save Compatibility[/h2]
+
+Fractional tax rates persist through saving and loading.
+
+If BabySteps is removed, existing fractional rates remain unchanged until adjusted using the game's original controls.
+
+[b]This behavior has been tested in-game, both with and without BabySteps installed.[/b]
+
+[h2]Source Code[/h2]
+
+BabySteps is open source under [b]The Unlicense[/b].
+
+[url=https://github.com/YOUR_USERNAME/CSM-BabySteps]View the source code on GitHub[/url]
+
+[h2]AI Disclosure[/h2]
+
+Promotional artwork was generated with Microsoft Copilot.
+The artwork is illustrative; actual gameplay screenshots
+demonstrate the mod's functionality.
+
+BabySteps was developed and tested by its author, with
+AI assistance for code review, research, and documentation.
