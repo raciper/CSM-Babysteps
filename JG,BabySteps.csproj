@@ -33,7 +33,6 @@
   <Target Name="Deploy" AfterTargets="Build" Condition="'$(Deploy)' == 'true'">
     <MakeDir Directories="$(ModFolder)" />
     <Copy SourceFiles="$(TargetPath)" DestinationFolder="$(ModFolder)" />
-    <Copy SourceFiles="icon.png" DestinationFolder="$(ModFolder)" Condition="Exists('icon.png')" />
     <Message Importance="High" Text="Deployed to $(ModFolder): code mods load at the next launch." />
   </Target>
 </Project>
