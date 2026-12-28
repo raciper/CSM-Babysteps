@@ -31,7 +31,7 @@ If BabySteps is removed, existing fractional rates remain unchanged until adjust
 
 BabySteps is open source under [b]The Unlicense[/b].
 
-[url=https://github.com/YOUR_USERNAME/CSM-BabySteps]View the source code on GitHub[/url]
+[url=https://github.com/raciper/CSM-Babysteps]View the source code on GitHub[/url]
 
 [h2]AI Disclosure[/h2]
 

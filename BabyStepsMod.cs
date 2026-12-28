@@ -1,4 +1,3 @@
-using System;
 using HarmonyLib;
 using UnityEngine;
 
@@ -6,6 +5,8 @@ using UnityEngine;
 // versions
 //    v0.1   changes default step to 0.1 from default 1 to allow
 //    v0.2   holding shift while moves to next light lower full percent
+//    v0.3   allows landTax to be moved by 0.01 vs default 0.10,
+//           Shift now triggers default behavior for both taxRate and landTax
 
 namespace JG.BabySteps
 {
@@ -25,62 +26,69 @@ namespace JG.BabySteps
     [HarmonyPatch]
     static class TaxPatches
     {
-        static float GetTaxIncrement()
+        static bool UseDefaultIncrement()
         {
-            bool shiftPressed =
-                Input.GetKey(KeyCode.LeftShift) ||
-                Input.GetKey(KeyCode.RightShift);
-
-            return shiftPressed ? 1f : 0.1f;
+            return Input.GetKey(KeyCode.LeftShift) ||
+                   Input.GetKey(KeyCode.RightShift);
         }
 
         [HarmonyPrefix]
         [HarmonyPatch(typeof(BudgetEstate), nameof(BudgetEstate.RaiseTax))]
         static bool RaiseTax(BudgetEstate __instance)
         {
-            return AdjustTax(__instance, true);
+            if (UseDefaultIncrement())
+                return true;
+
+            float current = World._.estateManager
+                .estates[(uint)__instance.estateType].taxRate;
+
+            float next = (Mathf.Floor(current * 10f + 0.0001f) + 1f) / 10f;
+
+            AccessTools.Method(typeof(BudgetEstate), "SetTax")
+                .Invoke(__instance, new object[] { next });
+
+            return false;
         }
+      
 
         [HarmonyPrefix]
         [HarmonyPatch(typeof(BudgetEstate), nameof(BudgetEstate.LowerTax))]
         static bool LowerTax(BudgetEstate __instance)
         {
-            return AdjustTax(__instance, false);
+            if (UseDefaultIncrement())
+                return true;
+
+            float current = World._.estateManager
+                .estates[(uint)__instance.estateType].taxRate;
+
+            float next = (Mathf.Ceil(current * 10f - 0.0001f) - 1f) / 10f;
+
+            AccessTools.Method(typeof(BudgetEstate), "SetTax")
+                .Invoke(__instance, new object[] { next });
+
+            return false;
         }
 
-        static bool AdjustTax(BudgetEstate __instance, bool raise)
+        [HarmonyPrefix]
+        [HarmonyPatch(typeof(Budget), nameof(Budget.ChangeLandTax))]
+        static bool ChangeLandTax(ref float ___landTax, bool increase)
         {
-            try
-            {
-                float increment = GetTaxIncrement();
-                float resolution = 1f / increment;
+            float increment = UseDefaultIncrement() ? 0.1f : 0.01f;
+            float resolution = 1f / increment;
 
-                // get current tax rate
-                float current = World._.estateManager
-                    .estates[(uint)__instance.estateType].taxRate;
+            float scaled = ___landTax * resolution;
 
-                // scale for current resolution
-                float scaled = current * resolution;
+            float nextStep = increase
+                ? Mathf.Floor(scaled + 0.0001f) + 1f
+                : Mathf.Ceil(scaled - 0.0001f) - 1f;
 
-                // increment directionally
-                float nextStep = raise 
-                    ? Mathf.Floor(scaled) + 1f
-                    : Mathf.Ceil(scaled) - 1f;
+            ___landTax = Mathf.Clamp(
+                nextStep / resolution,
+                0f,
+                1f
+            );
 
-                // restore to fractional
-                float next = nextStep / resolution;
-
-                // Use the game's original setter.
-                AccessTools.Method(typeof(BudgetEstate), "SetTax")
-                    .Invoke(__instance, new object[] { next });
-
-                return false; // Skip the original tax adjustment.
-            }
-            catch (Exception ex)
-            {
-                BabyStepsMod.Instance.LogError(ex.ToString());
-                return true; // Fall back to the original behavior.
-            }
+            return false;
         }
     }
 }
