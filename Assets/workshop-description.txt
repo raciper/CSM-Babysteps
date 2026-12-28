@@ -1,19 +1,28 @@
 [h1]BabySteps - Precision Tax Controls[/h1]
 
-Citystate: Metropolis normally adjusts tax rates in whole percentage increments.
-
-BabySteps provides finer control without changing the game's underlying economic calculations.
+BabySteps gives you the flexibility to make small, precise adjustments as your city grows. Whether you're carefully balancing revenue and expenses or responding to the cost of new services, you can choose between finer adjustments and the game's original larger steps with Shift-click.
 
 [h2]Controls[/h2]
 
-[b]Normal Click:[/b] Increase or decrease taxes by 0.1%.
-[b]Shift + Click:[/b] Increase or decrease taxes by 1%.
+[h2]Controls[/h2]
+
+[b]Normal Click:[/b]
+[list]
+[*] Regular taxes: Adjust by 0.1 percentage points.
+[*] Land Tax: Adjust by $0.01.
+[/list]
+
+[b]Shift + Click:[/b]
+[list]
+[*] Regular taxes: Use the game's original whole-percentage adjustments.
+[*] Land Tax: Move to the next $0.10 increment.
+[/list]
 
 [h2]Features[/h2]
 
 [list]
-[*] Fractional tax adjustments
-[*] Shift-click for faster adjustments
+[*] Smaller tax adjustments
+[*] Shift-click for standard tax adjustments
 [*] Uses the game's existing tax system
 [*] No custom save data
 [*] Safe to remove without invalidating saves
