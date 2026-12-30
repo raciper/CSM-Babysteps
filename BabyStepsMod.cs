@@ -1,4 +1,7 @@
 using HarmonyLib;
+using System;
+using System.Collections.Generic;
+using System.Reflection.Emit;
 using UnityEngine;
 
 // Changes tax increase and decrease amounts to allow smaller gradiations of taxes.
@@ -7,13 +10,24 @@ using UnityEngine;
 //    v0.2   holding shift while moves to next light lower full percent
 //    v0.3   allows landTax to be moved by 0.01 vs default 0.10,
 //           Shift now triggers default behavior for both taxRate and landTax
+//    v0.4   Allow 0.05 and 0.01 adjustments at low tax rates.
 
 namespace JG.BabySteps
 {
     // Instance of Mod and Patch on Load    
+    
+    [Serializable]
+    public class BabyStepsSettings
+    {
+        public bool AdaptiveTaxEnabled = true;
+
+        public int TaxThresholdFine01 = 2;
+        public int TaxThresholdFine05 = 6;
+    }
     public class BabyStepsMod: SGCodeMod
     {
         public static BabyStepsMod Instance;
+        public BabyStepsSettings settings = new BabyStepsSettings();
 
         public override void OnLoad()
         {
@@ -26,6 +40,9 @@ namespace JG.BabySteps
     [HarmonyPatch]
     static class TaxPatches
     {
+        static float TaxThresholdFine01 = 2f;
+        static float TaxThresholdFine05 = 6f;
+
         static bool UseDefaultIncrement()
         {
             return Input.GetKey(KeyCode.LeftShift) ||
@@ -42,7 +59,16 @@ namespace JG.BabySteps
             float current = World._.estateManager
                 .estates[(uint)__instance.estateType].taxRate;
 
-            float next = (Mathf.Floor(current * 10f + 0.0001f) + 1f) / 10f;
+            float resolution = 10f;
+
+            if (BabyStepsMod.Instance.settings.AdaptiveTaxEnabled)
+            {
+                resolution = current < BabyStepsMod.Instance.settings.TaxThresholdFine01 ? 100f :
+                             current < BabyStepsMod.Instance.settings.TaxThresholdFine05 ? 20f : 10f;
+            }
+
+            float next = (Mathf.Floor(current * resolution + 0.0001f) + 1f)
+                         / resolution;
 
             AccessTools.Method(typeof(BudgetEstate), "SetTax")
                 .Invoke(__instance, new object[] { next });
@@ -61,7 +87,17 @@ namespace JG.BabySteps
             float current = World._.estateManager
                 .estates[(uint)__instance.estateType].taxRate;
 
-            float next = (Mathf.Ceil(current * 10f - 0.0001f) - 1f) / 10f;
+            float resolution = 10f;
+
+
+            if (BabyStepsMod.Instance.settings.AdaptiveTaxEnabled)
+            {
+                resolution = current <= BabyStepsMod.Instance.settings.TaxThresholdFine01 ? 100f :
+                             current <= BabyStepsMod.Instance.settings.TaxThresholdFine05 ? 20f : 10f;
+            }
+
+            float next = (Mathf.Ceil(current * resolution - 0.0001f) - 1f)
+                         / resolution;
 
             AccessTools.Method(typeof(BudgetEstate), "SetTax")
                 .Invoke(__instance, new object[] { next });
@@ -89,6 +125,23 @@ namespace JG.BabySteps
             );
 
             return false;
+        }
+
+        [HarmonyTranspiler]
+        [HarmonyPatch(typeof(BudgetEstate), nameof(BudgetEstate.UpdateTaxIncome))]
+        static IEnumerable<CodeInstruction> UpdateTaxIncome(IEnumerable<CodeInstruction> instructions)
+        {
+            foreach (var instruction in instructions)
+            {
+                if (instruction.opcode == OpCodes.Ldstr &&
+                    instruction.operand is string format &&
+                    format == "0.#")
+                {
+                    instruction.operand = "0.##";
+                }
+
+                yield return instruction;
+            }
         }
     }
 }

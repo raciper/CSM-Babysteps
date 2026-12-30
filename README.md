@@ -5,9 +5,13 @@ finer control over tax rates.
 
 ## Features
 
-- Normal click: 
-    Adjust tax rates by 0.1% 
-    or Land Tax by $0.01
+- Normal click:
+  - Adjust Regular taxes at smaller step:
+    - 0.1% above 6%
+    - 0.05% between 2% and 6%
+    - 0.01% below 2%
+  - Land Tax: $0.01 increments
+
 - Shift + click: 
     Use standard movement of Tax Rate adjustment to next percentage point
     or Land Tax to next $0.10 increment.

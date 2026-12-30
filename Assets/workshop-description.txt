@@ -8,7 +8,10 @@ BabySteps gives you the flexibility to make small, precise adjustments as your c
 
 [b]Normal Click:[/b]
 [list]
-[*] Regular taxes: Adjust by 0.1 percentage points.
+[*] Regular taxes:
+     Adjust by 0.1% increments at 6% and above
+     Adjust by 0.05% increments from 2% to 6%
+     Adjust by 0.01% increments below 2%
 [*] Land Tax: Adjust by $0.01.
 [/list]
 
