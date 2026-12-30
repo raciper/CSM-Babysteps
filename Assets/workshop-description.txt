@@ -4,29 +4,29 @@ BabySteps gives you the flexibility to make small, precise adjustments as your c
 
 [h2]Controls[/h2]
 
-[h2]Controls[/h2]
-
-[b]Normal Click:[/b]
+[b]Baby Step[/b] (Normal Click)
 [list]
-[*] Regular taxes:
-     Adjust by 0.1% increments at 6% and above
-     Adjust by 0.05% increments from 2% to 6%
-     Adjust by 0.01% increments below 2%
-[*] Land Tax: Adjust by $0.01.
+[*] Regular taxes: 0.1% increments.
+[*] Land Tax: $0.01 increments.
 [/list]
 
-[b]Shift + Click:[/b]
+[b]Tiny Step[/b] (Alt + Click)
 [list]
-[*] Regular taxes: Use the game's original whole-percentage adjustments.
-[*] Land Tax: Move to the next $0.10 increment.
+[*] Regular taxes: 0.01% increments below 10%.
+[*] Otherwise, normal increments.
+[/list]
+
+[b]Regular Step[/b] (Shift + Click)
+[list]
+[*] Regular taxes: Original whole-percentage adjustments.
+[*] Land Tax: Next $0.10 increment.
 [/list]
 
 [h2]Features[/h2]
 
 [list]
-[*] Smaller tax adjustments
-[*] Shift-click for standard tax adjustments
-[*] Uses the game's existing tax system
+[*] Choose between small, tiny, and standard tax adjustments
+[*] Fine-tune taxes without changing the economic simulation
 [*] No custom save data
 [*] Safe to remove without invalidating saves
 [/list]
@@ -35,7 +35,9 @@ BabySteps gives you the flexibility to make small, precise adjustments as your c
 
 Fractional tax rates persist through saving and loading.
 
-If BabySteps is removed, existing fractional rates remain unchanged until adjusted using the game's original controls.
+Removing BabySteps preserves existing tax rates, although the
+game displays them rounded to one decimal place. Further adjustments
+use the game's original whole-percentage-point increments.
 
 [b]This behavior has been tested in-game, both with and without BabySteps installed.[/b]
 

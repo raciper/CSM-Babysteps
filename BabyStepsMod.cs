@@ -9,25 +9,17 @@ using UnityEngine;
 //    v0.1   changes default step to 0.1 from default 1 to allow
 //    v0.2   holding shift while moves to next light lower full percent
 //    v0.3   allows landTax to be moved by 0.01 vs default 0.10,
-//           Shift now triggers default behavior for both taxRate and landTax
-//    v0.4   Allow 0.05 and 0.01 adjustments at low tax rates.
+//           Shift now triggers default behavior for both taxRate 
+//           Shift snaps landTax to 0.10 increments
+//    v0.4   Allow 0.01 adjustments below 10% and alt is held
 
 namespace JG.BabySteps
 {
     // Instance of Mod and Patch on Load    
     
-    [Serializable]
-    public class BabyStepsSettings
-    {
-        public bool AdaptiveTaxEnabled = true;
-
-        public int TaxThresholdFine01 = 2;
-        public int TaxThresholdFine05 = 6;
-    }
     public class BabyStepsMod: SGCodeMod
     {
         public static BabyStepsMod Instance;
-        public BabyStepsSettings settings = new BabyStepsSettings();
 
         public override void OnLoad()
         {
@@ -40,13 +32,22 @@ namespace JG.BabySteps
     [HarmonyPatch]
     static class TaxPatches
     {
-        static float TaxThresholdFine01 = 2f;
-        static float TaxThresholdFine05 = 6f;
+        const float BabyStep = 10f;            // for 0.1% Tax Rate Resolution
+        const float FineStep = 100f;           // for 0.01% Tax Rate Resolution
+        const float DefaultLandTaxStep = 10f;  // for $0.10 Land Tax Resolution
+        const float ModLandTaxStep = 100f;     // for $0.01 Land Tax Resolution
+        const float Epsilon = 0.0001f;         // tolerance for float precision
 
         static bool UseDefaultIncrement()
         {
             return Input.GetKey(KeyCode.LeftShift) ||
                    Input.GetKey(KeyCode.RightShift);
+        }
+
+        static bool UseFineIncrement()
+        {
+            return Input.GetKey(KeyCode.LeftAlt) ||
+                   Input.GetKey(KeyCode.RightAlt);
         }
 
         [HarmonyPrefix]
@@ -59,15 +60,11 @@ namespace JG.BabySteps
             float current = World._.estateManager
                 .estates[(uint)__instance.estateType].taxRate;
 
-            float resolution = 10f;
+            bool useFine = current < 10f && UseFineIncrement();  // avoid 4 digit display
 
-            if (BabyStepsMod.Instance.settings.AdaptiveTaxEnabled)
-            {
-                resolution = current < BabyStepsMod.Instance.settings.TaxThresholdFine01 ? 100f :
-                             current < BabyStepsMod.Instance.settings.TaxThresholdFine05 ? 20f : 10f;
-            }
-
-            float next = (Mathf.Floor(current * resolution + 0.0001f) + 1f)
+            float resolution = useFine ? FineStep : BabyStep;
+                
+            float next = (Mathf.Floor(current * resolution + Epsilon) + 1f)
                          / resolution;
 
             AccessTools.Method(typeof(BudgetEstate), "SetTax")
@@ -87,16 +84,11 @@ namespace JG.BabySteps
             float current = World._.estateManager
                 .estates[(uint)__instance.estateType].taxRate;
 
-            float resolution = 10f;
+            bool useFine = current <= 10f && UseFineIncrement();  // avoid 4 digit display
 
+            float resolution = useFine ? FineStep : BabyStep;
 
-            if (BabyStepsMod.Instance.settings.AdaptiveTaxEnabled)
-            {
-                resolution = current <= BabyStepsMod.Instance.settings.TaxThresholdFine01 ? 100f :
-                             current <= BabyStepsMod.Instance.settings.TaxThresholdFine05 ? 20f : 10f;
-            }
-
-            float next = (Mathf.Ceil(current * resolution - 0.0001f) - 1f)
+            float next = (Mathf.Ceil(current * resolution - Epsilon) - 1f)
                          / resolution;
 
             AccessTools.Method(typeof(BudgetEstate), "SetTax")
@@ -109,14 +101,13 @@ namespace JG.BabySteps
         [HarmonyPatch(typeof(Budget), nameof(Budget.ChangeLandTax))]
         static bool ChangeLandTax(ref float ___landTax, bool increase)
         {
-            float increment = UseDefaultIncrement() ? 0.1f : 0.01f;
-            float resolution = 1f / increment;
+            float resolution = UseDefaultIncrement() ? DefaultLandTaxStep : ModLandTaxStep;
 
             float scaled = ___landTax * resolution;
 
             float nextStep = increase
-                ? Mathf.Floor(scaled + 0.0001f) + 1f
-                : Mathf.Ceil(scaled - 0.0001f) - 1f;
+                ? Mathf.Floor(scaled + Epsilon) + 1f
+                : Mathf.Ceil(scaled - Epsilon) - 1f;
 
             ___landTax = Mathf.Clamp(
                 nextStep / resolution,
